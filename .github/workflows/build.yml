@@ -1,0 +1,14 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - run: xcodebuild -project Editor.xcodeproj -scheme Editor -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/Editor.app Payload/ && zip -r Editor.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Editor-ipa
+          path: Editor.ipa
